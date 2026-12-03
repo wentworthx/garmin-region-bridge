@@ -101,6 +101,5 @@
   `~/.garmin-bridge`，以兼容已有 token 和数据库。
 - 是否为 `app/` 配置正式的应用标识（当前 `app.json` 使用
   `com.example.garminregionbridge` 占位）。
-- 是否需要在公开仓库根目录增加一个总览 README（当前项目说明在
-  `bridge/README.md` 和 `app/README.md`）。
 - 是否要建立 GitHub remote 并推送（当前明确未执行）。
+- 截图仍待补充，占位说明见 `docs/images/README.md`。

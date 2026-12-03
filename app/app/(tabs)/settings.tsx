@@ -108,7 +108,7 @@ export default function SettingsScreen() {
           <TextInput
             value={draftBaseUrl}
             onChangeText={setDraftBaseUrl}
-            placeholder="http://192.168.1.10:8765"
+            placeholder="http://192.0.2.10:8765"
             placeholderTextColor={colors.muted}
             autoCapitalize="none"
             autoCorrect={false}

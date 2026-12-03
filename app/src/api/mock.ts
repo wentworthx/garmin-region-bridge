@@ -369,7 +369,7 @@ function buildStaticSyncRuns(): SyncRun[] {
       would_upload: 0,
       retried: 0,
       stopped_reason: failed ? 'rate_limited' : null,
-      report_path: `/Users/demo/.garmin-bridge/reports/service/sync-demo-${index + 1}.json`,
+      report_path: `~/.garmin-bridge/reports/service/sync-demo-${index + 1}.json`,
     } satisfies SyncRun;
   });
 }
@@ -458,8 +458,8 @@ function buildSyncStatus(): SyncStatusResponse {
         would_upload: 0,
         retried: 0,
       },
-      report_path: '/Users/demo/.garmin-bridge/reports/service/sync-demo-1.json',
-      log_path: '/Users/demo/.garmin-bridge/logs/service.log',
+      report_path: '~/.garmin-bridge/reports/service/sync-demo-1.json',
+      log_path: '~/.garmin-bridge/logs/service.log',
       ingest: {
         files: MOCK_ACTIVITIES.length,
         parsed: 0,
@@ -476,7 +476,7 @@ function buildSyncStatus(): SyncStatusResponse {
     paused: false,
     pause: {},
     sync: {
-      db_path: '/Users/demo/.garmin-bridge/sync.sqlite3',
+      db_path: '~/.garmin-bridge/sync.sqlite3',
       exists: true,
       counts: { uploaded: 26, skipped: 1 },
       total_activities: 27,
@@ -529,7 +529,7 @@ let mockSchedule: SyncScheduleState = {
   },
   next_run: nextRunIso('12:00'),
   local_fire_time: '12:00',
-  config_path: '/Users/demo/.garmin-bridge/schedule.json',
+  config_path: '~/.garmin-bridge/schedule.json',
   launch_agent: {
     label: 'com.garmin-region-bridge.sync',
     loaded: true,
@@ -537,7 +537,7 @@ let mockSchedule: SyncScheduleState = {
     last_exit_code: null,
     runs: 0,
     pid: null,
-    plist: '/Users/demo/Library/LaunchAgents/com.garmin-region-bridge.sync.plist',
+    plist: '~/Library/LaunchAgents/com.garmin-region-bridge.sync.plist',
     plist_exists: true,
   },
   applied: true,
@@ -827,7 +827,7 @@ export const mockClient: DataClient = {
       would_upload: 0,
       retried: 0,
       stopped_reason: null,
-      report_path: '/Users/demo/.garmin-bridge/reports/api/sync-manual-demo.json',
+      report_path: '~/.garmin-bridge/reports/api/sync-manual-demo.json',
     };
 
     return {
@@ -840,8 +840,8 @@ export const mockClient: DataClient = {
       to,
       type: body.type ?? null,
       limit: body.limit ?? 0,
-      report_path: '/Users/demo/.garmin-bridge/reports/api/sync-manual-demo.json',
-      log_path: '/Users/demo/.garmin-bridge/logs/api-sync-manual-demo.log',
+      report_path: '~/.garmin-bridge/reports/api/sync-manual-demo.json',
+      log_path: '~/.garmin-bridge/logs/api-sync-manual-demo.log',
       http_status: 202,
     };
   },
