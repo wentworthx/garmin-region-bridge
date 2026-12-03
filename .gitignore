@@ -1,0 +1,38 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.ruff_cache/
+.pytest_cache/
+
+# Node / Expo
+node_modules/
+dist/
+.expo/
+web-build/
+expo-env.d.ts
+*.tsbuildinfo
+
+# Generated and private data
+reports/
+exports/
+artifacts/
+logs/
+backups/
+*.db
+*.sqlite3*
+*.fit
+*.log
+
+# Local state and credentials
+.env
+.env.*
+cn.json
+intl.json
+api-token
+schedule.json
+service-*.json
+sync.lock
+
+# OS
+.DS_Store

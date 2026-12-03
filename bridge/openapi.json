@@ -1,0 +1,611 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "garmin-bridge API",
+    "version": "1.4.1",
+    "description": "本地 Garmin CN -> INTL 数据层 API；POST /api/v1/sync 可触发同步，GET/PUT /api/v1/sync/schedule 管理每日自动同步。所有端点使用 Bearer token。"
+  },
+  "servers": [
+    {"url": "http://127.0.0.1:8765", "description": "本机"},
+    {
+      "url": "http://{host}:8765",
+      "description": "局域网（host 替换为 Mac 局域网 IP，需同一 token）",
+      "variables": {
+        "host": {"default": "127.0.0.1", "description": "Mac LAN IP"}
+      }
+    }
+  ],
+  "security": [{"bearerAuth": []}],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "opaque"
+      }
+    },
+    "schemas": {
+      "ActivityCounts": {
+        "type": "object",
+        "properties": {
+          "from": {"type": "string", "format": "date"},
+          "to": {"type": "string", "format": "date"},
+          "type": {"type": "string", "nullable": true},
+          "cn": {"type": "integer", "description": "本地数据层中的 CN 活动数"},
+          "cn_source": {"type": "string", "example": "garmin_cn"},
+          "intl": {"type": "integer", "nullable": true, "description": "同期 INTL 活动数；缓存不可用时为 null"},
+          "intl_source": {"type": "string", "example": "garmin_intl"},
+          "intl_cached_at": {"type": "string", "nullable": true},
+          "intl_stale": {"type": "boolean"},
+          "intl_error": {"type": "string", "nullable": true},
+          "recent_upload_window_s": {"type": "integer", "example": 1800},
+          "recent_upload_count": {"type": "integer", "description": "最近窗口内 status=uploaded 的 CN 活动数"},
+          "recent_upload_pending": {"type": "integer", "description": "刚上传但 INTL 计数索引中尚未出现的条数；可能为 Garmin 处理延迟"},
+          "recent_upload_ids": {"type": "array", "items": {"type": "string"}},
+          "recent_upload_intl_ids": {"type": "array", "items": {"type": "string"}},
+          "recent_upload_pending_ids": {"type": "array", "items": {"type": "string"}},
+          "intl_count_note": {"type": "string", "nullable": true, "example": "刚上传 1 条，INTL 可能延迟可见"},
+          "last_ingest_at": {"type": "string", "nullable": true},
+          "time": {"type": "string"}
+        }
+      },
+      "ActivityRefreshResult": {
+        "type": "object",
+        "properties": {
+          "status": {"type": "string", "example": "ok"},
+          "days": {"type": "integer"},
+          "window_from": {"type": "string", "format": "date", "nullable": true},
+          "window_to": {"type": "string", "format": "date", "nullable": true},
+          "listed": {"type": "integer"},
+          "downloaded": {"type": "integer"},
+          "existing": {"type": "integer"},
+          "errors": {"type": "array", "items": {"type": "string"}},
+          "ingest": {"type": "object", "nullable": true},
+          "duration_s": {"type": "number"},
+          "last_refresh_at": {"type": "string"},
+          "retry_after_s": {"type": "integer", "description": "仅 throttled 时返回"},
+          "last_result": {"type": "object", "nullable": true}
+        }
+      },
+      "MetricsRefreshResult": {
+        "type": "object",
+        "properties": {
+          "status": {"type": "string", "example": "ok"},
+          "window": {
+            "type": "object",
+            "properties": {
+              "from": {"type": "string", "format": "date"},
+              "to": {"type": "string", "format": "date"},
+              "days": {"type": "integer"}
+            }
+          },
+          "upserted": {"type": "integer"},
+          "dates": {"type": "array", "items": {"type": "string", "format": "date"}},
+          "errors": {"type": "array", "items": {"type": "string"}},
+          "fetched_at": {"type": "string"},
+          "source": {"type": "string", "example": "garmin_cn"},
+          "duration_s": {"type": "number"},
+          "last_refresh_at": {"type": "string"},
+          "retry_after_s": {"type": "integer", "description": "仅 throttled 时返回"},
+          "last_result": {"type": "object", "nullable": true}
+        }
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "status": {"type": "integer"},
+          "error": {"type": "string"}
+        }
+      },
+      "Lap": {
+        "type": "object",
+        "properties": {
+          "lap_id": {"type": "integer"},
+          "activity_id": {"type": "integer"},
+          "lap_index": {"type": "integer"},
+          "start_time_utc": {"type": "integer", "description": "Unix epoch seconds"},
+          "distance_m": {"type": "number"},
+          "duration_s": {"type": "number"},
+          "elapsed_s": {"type": "number"},
+          "avg_hr": {"type": "number"},
+          "max_hr": {"type": "number"},
+          "avg_speed_mps": {"type": "number"},
+          "ascent_m": {"type": "number"},
+          "descent_m": {"type": "number"}
+        }
+      },
+      "Record": {
+        "type": "object",
+        "properties": {
+          "record_index": {"type": "integer"},
+          "timestamp_utc": {"type": "integer", "description": "Unix epoch seconds"},
+          "lat": {"type": "number", "nullable": true},
+          "lon": {"type": "number", "nullable": true},
+          "altitude_m": {"type": "number", "nullable": true},
+          "distance_m": {"type": "number", "nullable": true},
+          "heart_rate": {"type": "number", "nullable": true},
+          "cadence": {"type": "number", "nullable": true},
+          "speed_mps": {"type": "number", "nullable": true},
+          "power_w": {"type": "number", "nullable": true},
+          "temperature_c": {"type": "number", "nullable": true}
+        }
+      },
+      "Activity": {
+        "type": "object",
+        "properties": {
+          "activity_id": {"type": "integer", "description": "内部自增 ID"},
+          "source": {"type": "string", "example": "garmin_cn"},
+          "source_activity_id": {"type": "string", "description": "国区 activityId"},
+          "intl_activity_id": {"type": "string", "nullable": true},
+          "name": {"type": "string", "nullable": true},
+          "activity_type": {"type": "string", "nullable": true},
+          "start_time_utc": {"type": "integer", "nullable": true},
+          "start_time_iso": {"type": "string", "nullable": true},
+          "start_time_local": {"type": "string", "nullable": true},
+          "distance_m": {"type": "number", "nullable": true},
+          "duration_s": {"type": "number", "nullable": true},
+          "elapsed_s": {"type": "number", "nullable": true},
+          "moving_s": {"type": "number", "nullable": true},
+          "avg_hr": {"type": "number", "nullable": true},
+          "max_hr": {"type": "number", "nullable": true},
+          "calories": {"type": "number", "nullable": true},
+          "elevation_gain_m": {"type": "number", "nullable": true},
+          "elevation_loss_m": {"type": "number", "nullable": true},
+          "avg_speed_mps": {"type": "number", "nullable": true},
+          "max_speed_mps": {"type": "number", "nullable": true},
+          "fit_path": {"type": "string", "nullable": true},
+          "record_count": {"type": "integer"},
+          "laps": {"type": "array", "items": {"$ref": "#/components/schemas/Lap"}}
+        }
+      },
+      "ActivityList": {
+        "type": "object",
+        "properties": {
+          "total": {"type": "integer"},
+          "limit": {"type": "integer"},
+          "offset": {"type": "integer"},
+          "activities": {"type": "array", "items": {"$ref": "#/components/schemas/Activity"}}
+        }
+      },
+      "StatsSummary": {
+        "type": "object",
+        "properties": {
+          "count": {"type": "integer"},
+          "distance_m": {"type": "number"},
+          "distance_km": {"type": "number"},
+          "duration_s": {"type": "number"},
+          "average_hr": {"type": "number"},
+          "max_hr": {"type": "number"},
+          "calories": {"type": "number"},
+          "calories_count": {"type": "integer", "description": "有有效 calories 的活动数"},
+          "calories_missing": {"type": "integer", "description": "缺少有效 calories 的活动数"},
+          "strength": {
+            "type": "object",
+            "description": "力量训练聚合，类型为 strength_training + training",
+            "properties": {
+              "count": {"type": "integer"},
+              "duration_s": {"type": "number"},
+              "calories": {"type": "number"},
+              "calories_count": {"type": "integer"},
+              "calories_missing": {"type": "integer"}
+            }
+          },
+          "elevation_gain_m": {"type": "number"},
+          "first_start": {"type": "integer", "nullable": true},
+          "first_start_iso": {"type": "string", "nullable": true},
+          "last_start": {"type": "integer", "nullable": true},
+          "last_start_iso": {"type": "string", "nullable": true},
+          "from": {"type": "string", "nullable": true},
+          "to": {"type": "string", "nullable": true},
+          "type": {"type": "string", "nullable": true}
+        }
+      },
+      "DailyMetric": {
+        "type": "object",
+        "properties": {
+          "date": {"type": "string", "format": "date"},
+          "metric": {"type": "string"},
+          "value": {"type": "number", "nullable": true},
+          "unit": {"type": "string", "nullable": true},
+          "source": {"type": "string"}
+        }
+      },
+      "SyncTriggerRequest": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "integer",
+            "default": 30,
+            "minimum": 1,
+            "maximum": 365,
+            "description": "相对今天的天数窗口；提供 from/to 时仅作为缺省边界的回退值"
+          },
+          "from": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "起始日期 YYYY-MM-DD，优先于 days；只给 from 时 to 默认今天"
+          },
+          "to": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "结束日期 YYYY-MM-DD，优先于 days；只给 to 时 from = to - (days-1)"
+          },
+          "type": {"type": "string", "nullable": true},
+          "limit": {"type": "integer", "default": 0, "minimum": 0, "maximum": 1000},
+          "dry_run": {"type": "boolean", "default": false},
+          "full": {
+            "type": "boolean",
+            "default": false,
+            "description": "忽略上次完成窗口，按 days/from/to 完整扫描；与 from/to 同时使用时不会被增量窗口压缩"
+          }
+        }
+      },
+      "SyncSchedule": {
+        "type": "object",
+        "properties": {
+          "enabled": {"type": "boolean", "default": true},
+          "time": {
+            "type": "string",
+            "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+            "default": "12:00",
+            "example": "12:00"
+          },
+          "timezone": {"type": "string", "default": "Asia/Shanghai", "example": "Asia/Shanghai"}
+        }
+      },
+      "SyncScheduleUpdate": {
+        "type": "object",
+        "description": "所有字段可选；未提供的字段保持当前值",
+        "properties": {
+          "enabled": {"type": "boolean"},
+          "time": {
+            "type": "string",
+            "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+            "example": "07:30"
+          },
+          "timezone": {"type": "string", "example": "Asia/Shanghai"}
+        }
+      },
+      "SyncScheduleState": {
+        "type": "object",
+        "properties": {
+          "schedule": {"$ref": "#/components/schemas/SyncSchedule"},
+          "next_run": {"type": "string", "nullable": true, "description": "下次计划运行时间（配置时区 ISO 8601）"},
+          "local_fire_time": {"type": "string", "description": "换算到系统本地时区后的 HH:MM"},
+          "config_path": {"type": "string"},
+          "launch_agent": {
+            "type": "object",
+            "properties": {
+              "label": {"type": "string"},
+              "loaded": {"type": "boolean"},
+              "state": {"type": "string", "nullable": true},
+              "last_exit_code": {"type": "integer", "nullable": true},
+              "runs": {"type": "integer", "nullable": true},
+              "pid": {"type": "integer", "nullable": true},
+              "plist": {"type": "string"},
+              "plist_exists": {"type": "boolean"}
+            }
+          },
+          "applied": {"type": "boolean"},
+          "updated": {"type": "array", "items": {"type": "string"}},
+          "time": {"type": "string"}
+        }
+      },
+      "SyncRun": {
+        "type": "object",
+        "properties": {
+          "run_id": {"type": "string"},
+          "mode": {"type": "string", "example": "sync"},
+          "started_at": {"type": "string"},
+          "finished_at": {"type": "string", "nullable": true},
+          "window_from": {"type": "string", "format": "date", "nullable": true},
+          "window_to": {"type": "string", "format": "date", "nullable": true},
+          "days": {
+            "type": "integer",
+            "nullable": true,
+            "description": "实际窗口天数（window_from..window_to）；无法计算时回退为请求的 days"
+          },
+          "requested_days": {
+            "type": "integer",
+            "nullable": true,
+            "description": "CLI 的 --days 原始值（API 缺省 30）；使用 from/to 时它只是回退边界，不代表实际窗口；实际窗口天数看 days"
+          },
+          "activity_type": {"type": "string", "nullable": true},
+          "max_limit": {"type": "integer", "nullable": true},
+          "incremental": {"type": "boolean"},
+          "dry_run": {"type": "boolean"},
+          "full": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "是否全量扫描；旧记录无法从报告回填时为 null"
+          },
+          "phase": {
+            "type": "string",
+            "nullable": true,
+            "description": "starting / processing / done / stopped"
+          },
+          "progress_processed": {"type": "integer"},
+          "progress_total": {"type": "integer"},
+          "progress_current": {"type": "string", "nullable": true},
+          "progress_updated_at": {"type": "string", "nullable": true},
+          "candidates": {"type": "integer"},
+          "uploaded": {"type": "integer"},
+          "skipped": {"type": "integer"},
+          "failed": {"type": "integer"},
+          "unconfirmed": {"type": "integer"},
+          "would_upload": {"type": "integer"},
+          "retried": {"type": "integer"},
+          "stopped_reason": {"type": "string", "nullable": true},
+          "report_path": {"type": "string", "nullable": true}
+        }
+      },
+      "SyncRunList": {
+        "type": "object",
+        "properties": {
+          "counts": {"type": "object", "additionalProperties": {"type": "integer"}},
+          "total_activities": {"type": "integer"},
+          "runs": {"type": "array", "items": {"$ref": "#/components/schemas/SyncRun"}}
+        }
+      },
+      "SyncConsistency": {
+        "type": "object",
+        "properties": {
+          "generated_at": {"type": "string"},
+          "window": {
+            "type": "object",
+            "properties": {
+              "from": {"type": "string", "format": "date"},
+              "to": {"type": "string", "format": "date"},
+              "days": {"type": "integer"}
+            }
+          },
+          "local": {
+            "type": "object",
+            "properties": {
+              "count": {"type": "integer", "description": "窗口内 garmin.db 的 CN 活动数"},
+              "total": {"type": "integer"},
+              "db": {"type": "string"}
+            }
+          },
+          "cn_manifest": {
+            "type": "object",
+            "properties": {
+              "count": {"type": "integer", "description": "窗口内 sync.sqlite3 记录的 CN 活动数"},
+              "total": {"type": "integer"},
+              "db": {"type": "string"}
+            }
+          },
+          "cn_remote": {
+            "type": "object",
+            "properties": {
+              "count": {"type": "integer", "nullable": true, "description": "CN 远端活动数（缓存快照）"},
+              "checked_at": {"type": "string", "nullable": true},
+              "age_days": {"type": "number", "nullable": true},
+              "stale": {"type": "boolean"},
+              "behind_manifest": {"type": "boolean", "description": "远端快照计数小于清单，快照可能落后"},
+              "source": {"type": "string", "nullable": true},
+              "error": {"type": "string", "nullable": true}
+            }
+          },
+          "gap": {
+            "type": "object",
+            "properties": {
+              "remote_minus_local": {"type": "integer", "nullable": true},
+              "local_minus_remote": {"type": "integer", "nullable": true},
+              "remote_minus_manifest": {"type": "integer", "nullable": true},
+              "manifest_minus_local": {"type": "integer"},
+              "missing_local_count": {"type": "integer"},
+              "missing_local_ids": {"type": "array", "items": {"type": "string"}}
+            }
+          },
+          "last_auto": {"type": "object", "nullable": true},
+          "notes": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    }
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "健康检查",
+        "responses": {
+          "200": {"description": "OK"},
+          "401": {"description": "Unauthorized", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}}
+        }
+      }
+    },
+    "/openapi.json": {
+      "get": {"summary": "OpenAPI 契约", "responses": {"200": {"description": "OpenAPI document"}}}
+    },
+    "/api/v1/activities/counts": {
+      "get": {
+        "summary": "同期 CN/INTL 活动计数（INTL 使用 10 分钟缓存）",
+        "parameters": [
+          {"name": "from", "in": "query", "schema": {"type": "string", "format": "date"}},
+          {"name": "to", "in": "query", "schema": {"type": "string", "format": "date"}},
+          {"name": "type", "in": "query", "schema": {"type": "string"}, "description": "可选活动 typeKey，例如 running/training/cycling"}
+        ],
+        "responses": {
+          "200": {"description": "Counts", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ActivityCounts"}}}},
+          "401": {"description": "Unauthorized"}
+        }
+      }
+    },
+    "/api/v1/activities/refresh": {
+      "post": {
+        "summary": "检查国区最近活动并刷新本地数据层（只读 CN、不上传，60 秒冷却）",
+        "requestBody": {
+          "content": {"application/json": {"schema": {"type": "object", "properties": {"days": {"type": "integer", "default": 2, "minimum": 1, "maximum": 7}}}}}
+        },
+        "responses": {
+          "200": {"description": "刷新结果或冷却提示", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ActivityRefreshResult"}}}},
+          "401": {"description": "Unauthorized"},
+          "409": {"description": "同步或刷新正在进行"},
+          "502": {"description": "刷新失败"},
+          "504": {"description": "刷新超时"}
+        }
+      }
+    },
+    "/api/v1/metrics/refresh": {
+      "post": {
+        "summary": "只读拉取国区今天/昨天核心日指标并入库（HRV/睡眠/压力/Body Battery，60 秒冷却，不上传）",
+        "requestBody": {
+          "content": {"application/json": {"schema": {"type": "object", "properties": {"days": {"type": "integer", "default": 2, "minimum": 1, "maximum": 3}}}}}
+        },
+        "responses": {
+          "200": {"description": "刷新结果或冷却提示", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/MetricsRefreshResult"}}}},
+          "401": {"description": "Unauthorized"},
+          "409": {"description": "同步或刷新正在进行"},
+          "502": {"description": "刷新失败"},
+          "504": {"description": "刷新超时"}
+        }
+      }
+    },
+    "/api/v1/activities": {
+      "get": {
+        "summary": "活动列表",
+        "parameters": [
+          {"name": "from", "in": "query", "schema": {"type": "string", "format": "date"}},
+          {"name": "to", "in": "query", "schema": {"type": "string", "format": "date"}},
+          {"name": "type", "in": "query", "schema": {"type": "string"}},
+          {"name": "limit", "in": "query", "schema": {"type": "integer", "default": 50, "maximum": 500}},
+          {"name": "offset", "in": "query", "schema": {"type": "integer", "default": 0}}
+        ],
+        "responses": {
+          "200": {"description": "活动列表", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ActivityList"}}}},
+          "401": {"description": "Unauthorized"}
+        }
+      }
+    },
+    "/api/v1/activities/{id}": {
+      "get": {
+        "summary": "活动详情（含 laps）",
+        "parameters": [{"name": "id", "in": "path", "required": true, "schema": {"type": "string"}}],
+        "responses": {
+          "200": {"description": "活动详情", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Activity"}}}},
+          "404": {"description": "Not found"}
+        }
+      }
+    },
+    "/api/v1/activities/{id}/laps": {
+      "get": {
+        "summary": "活动 laps",
+        "parameters": [{"name": "id", "in": "path", "required": true, "schema": {"type": "string"}}],
+        "responses": {"200": {"description": "Laps"}}
+      }
+    },
+    "/api/v1/activities/{id}/records": {
+      "get": {
+        "summary": "活动 records（分页）",
+        "parameters": [
+          {"name": "id", "in": "path", "required": true, "schema": {"type": "string"}},
+          {"name": "limit", "in": "query", "schema": {"type": "integer", "default": 1000, "maximum": 10000}},
+          {"name": "offset", "in": "query", "schema": {"type": "integer", "default": 0}}
+        ],
+        "responses": {"200": {"description": "Records"}}
+      }
+    },
+    "/api/v1/stats/summary": {
+      "get": {
+        "summary": "统计摘要",
+        "parameters": [
+          {"name": "from", "in": "query", "schema": {"type": "string", "format": "date"}},
+          {"name": "to", "in": "query", "schema": {"type": "string", "format": "date"}},
+          {"name": "type", "in": "query", "schema": {"type": "string"}}
+        ],
+        "responses": {"200": {"description": "Summary", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/StatsSummary"}}}}}
+      }
+    },
+    "/api/v1/daily-metrics": {
+      "get": {
+        "summary": "每日指标（HRV/睡眠/压力/Body Battery 等）",
+        "parameters": [
+          {"name": "from", "in": "query", "schema": {"type": "string", "format": "date"}},
+          {"name": "to", "in": "query", "schema": {"type": "string", "format": "date"}},
+          {"name": "metric", "in": "query", "schema": {"type": "string"}},
+          {"name": "limit", "in": "query", "schema": {"type": "integer", "default": 1000}}
+        ],
+        "responses": {"200": {"description": "Metrics"}}
+      }
+    },
+    "/api/v1/sync/status": {
+      "get": {"summary": "同步服务状态", "responses": {"200": {"description": "Sync status"}}}
+    },
+    "/api/v1/sync/runs": {
+      "get": {
+        "summary": "最近同步运行（含 days/full/mode/incremental）",
+        "responses": {
+          "200": {
+            "description": "Sync runs",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SyncRunList"}}}
+          },
+          "401": {"description": "Unauthorized"}
+        }
+      }
+    },
+    "/api/v1/sync/consistency": {
+      "get": {
+        "summary": "本地 CN 库 vs CN 远端计数与缺口",
+        "description": "local 为 garmin.db 可分析条数，cn_manifest 为 sync.sqlite3 清单，cn_remote 为缓存的 CN 远端计数（默认 7 天刷新）。FIT 缺失会在下次 sync 后自动补拉。",
+        "parameters": [
+          {"name": "days", "in": "query", "schema": {"type": "integer", "default": 365, "minimum": 1, "maximum": 3650}},
+          {"name": "max_age_days", "in": "query", "schema": {"type": "integer", "default": 7, "minimum": 1, "maximum": 365}}
+        ],
+        "responses": {
+          "200": {
+            "description": "一致性报告",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SyncConsistency"}}}
+          },
+          "401": {"description": "Unauthorized"},
+          "500": {"description": "读取一致性数据失败"}
+        }
+      }
+    },
+    "/api/v1/sync/schedule": {
+      "get": {
+        "summary": "读取自动同步开关、每日时间与 LaunchAgent 状态",
+        "responses": {
+          "200": {
+            "description": "当前调度",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SyncScheduleState"}}}
+          },
+          "401": {"description": "Unauthorized"},
+          "500": {"description": "配置文件损坏或读取失败"}
+        }
+      },
+      "put": {
+        "summary": "更新自动同步开关/每日时间并重载 sync LaunchAgent",
+        "description": "部分更新；参数错误返回 400。改写 plist 后 bootout/bootstrap，失败自动恢复旧配置并返回 500。sync 正在运行时返回 409。",
+        "requestBody": {
+          "required": true,
+          "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SyncScheduleUpdate"}}}
+        },
+        "responses": {
+          "200": {
+            "description": "已应用",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SyncScheduleState"}}}
+          },
+          "400": {"description": "参数错误"},
+          "401": {"description": "Unauthorized"},
+          "409": {"description": "已有 sync 正在运行"},
+          "500": {"description": "launchd 应用失败，已回滚旧配置"}
+        }
+      }
+    },
+    "/api/v1/sync": {
+      "post": {
+        "summary": "手动触发一次同步（异步，可用 from/to 指定复查范围）",
+        "requestBody": {
+          "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SyncTriggerRequest"}}}
+        },
+        "responses": {
+          "202": {"description": "已启动"},
+          "400": {"description": "参数错误"},
+          "409": {"description": "已有 sync 在运行"}
+        }
+      }
+    }
+  }
+}
