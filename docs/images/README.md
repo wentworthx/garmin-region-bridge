@@ -16,7 +16,7 @@
 | [sync.png](sync.png) | 同步页（日期范围、定时、状态） | 已提供 |
 | [settings.jpg](settings.jpg) | 设置页（Base URL 已打码、token 为空） | 已提供 |
 | [architecture.svg](architecture.svg) | 架构图（1200 × 620） | 已提供 |
-| [data-flow.svg](data-flow.svg) | 数据流图（1200 × 760） | 已提供 |
+| [data-flow.svg](data-flow.svg) | 数据流图（1200 × 660） | 已提供 |
 
 SVG 图示为手写内联图形，不引用外部字体、图片或 Garmin / Strava 官方 logo。
 

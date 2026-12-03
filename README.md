@@ -42,7 +42,7 @@ Garmin 国区账号和国际区账号是两套独立数据。很多用户在国�
 
 ## 数据流
 
-![数据流图：登录、拉取 CN 列表、下载 FIT、写入 SQLite、上传 INTL、App 查询与 Strava 同步](docs/images/data-flow.svg)
+![数据流图：登录、拉取 CN 列表、下载 FIT、写入 SQLite、上传 INTL、App 查询 / 返回与 Strava 同步](docs/images/data-flow.svg)
 
 ## 功能
 
