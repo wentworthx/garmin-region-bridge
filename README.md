@@ -110,7 +110,7 @@ sequenceDiagram
 | [bridge/](bridge/README.md) | Python CLI、REST API、launchd 服务、数据层、分析脚本 |
 | [app/](app/README.md) | Expo（React Native）客户端 |
 | [docs/](docs/) | 备份/恢复安全说明、双向同步设计、迁移说明 |
-| [docs/images/](docs/images/README.md) | 截图占位说明 |
+| [docs/images/](docs/images/README.md) | 截图与脱敏说明 |
 | [scripts/](scripts/) | `backup.sh` / `restore.sh` |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | 贡献指引 |
 | [SECURITY.md](SECURITY.md) | 安全报告流程 |
@@ -118,12 +118,19 @@ sequenceDiagram
 
 ## 截图
 
-截图尚未提交，先预留以下位置；拍摄和脱敏要求见
+### 概览
+
+![概览页：本周跑量与力量训练汇总](docs/images/overview.png)
+
+概览页展示本周跑量、力量训练汇总和底部导航；截图已脱敏，未包含活动名称、活动 ID、GPS、token 或局域网 IP。
+
+### 待补充
+
+以下四张仍为占位；拍摄和脱敏要求见
 [docs/images/README.md](docs/images/README.md)。
 
 | 页面 | 预留文件 | 状态 |
 |---|---|---|
-| 概览 | `docs/images/overview.png` | 待补充 |
 | 活动列表 | `docs/images/activities.png` | 待补充 |
 | 活动详情 | `docs/images/activity-detail.png` | 待补充 |
 | 同步 | `docs/images/sync.png` | 待补充 |
