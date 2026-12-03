@@ -5,6 +5,12 @@
 
 ## [Unreleased]
 
+### Changed
+
+- README 截图区改为 3 + 2 栅格布局，图片可点击打开原图。
+- 架构图与数据流图改为深色 SVG（`docs/images/architecture.svg`、
+  `docs/images/data-flow.svg`），替换原 Mermaid 代码块。
+
 ## [0.1.0] - 2026-12-03
 
 ### Added

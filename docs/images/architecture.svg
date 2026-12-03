@@ -1,0 +1,172 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="620" viewBox="0 0 1200 620" role="img" aria-labelledby="archTitle archDesc" font-family="-apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <title id="archTitle">Garmin Region Bridge architecture</title>
+  <desc id="archDesc">Garmin CN and Garmin INTL connect to a local Python bridge with SQLite and a REST API on port 8765. An Expo Go client talks to the API, and Garmin INTL can sync to Strava when the user enables it.</desc>
+
+  <defs>
+    <radialGradient id="archGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FF6B9A" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#FF6B9A" stop-opacity="0"/>
+    </radialGradient>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#3DDC97"/>
+    </marker>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#4C8DFF"/>
+    </marker>
+    <marker id="arrowPink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#FF6B9A"/>
+    </marker>
+    <marker id="arrowOrange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#F5A524"/>
+    </marker>
+    <marker id="arrowMuted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8FA3BF"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="620" fill="#0B1220"/>
+  <circle cx="600" cy="340" r="300" fill="url(#archGlow)"/>
+
+  <text x="48" y="54" font-size="28" font-weight="700" fill="#E6EDF7">Garmin Region Bridge</text>
+  <text x="48" y="82" font-size="13" fill="#8FA3BF">架构 / Architecture · CN → INTL · local-first · unofficial</text>
+  <text x="1152" y="54" font-size="11" letter-spacing="1.4" fill="#8FA3BF" text-anchor="end">UNOFFICIAL · MIT</text>
+
+  <text x="48" y="120" font-size="11.5" letter-spacing="1.2" fill="#8FA3BF">数据源 / SOURCES</text>
+  <text x="420" y="120" font-size="11.5" letter-spacing="1.2" fill="#8FA3BF">本地 BRIDGE / LOCAL</text>
+  <text x="872" y="120" font-size="11.5" letter-spacing="1.2" fill="#8FA3BF">客户端与外部 / CLIENTS &amp; EXTERNAL</text>
+
+  <!-- Garmin CN -->
+  <g>
+    <rect x="48" y="156" width="300" height="150" rx="18" fill="#000000" opacity="0.22"/>
+    <rect x="48" y="150" width="300" height="150" rx="18" fill="#121A2B" stroke="#22304A" stroke-width="1.5"/>
+    <rect x="49" y="151" width="298" height="148" rx="17" fill="none" stroke="#FFFFFF" stroke-opacity="0.04"/>
+    <rect x="68" y="150" width="260" height="2.5" rx="1.25" fill="#3DDC97" opacity="0.9"/>
+    <rect x="72" y="176" width="40" height="40" rx="12" fill="#3DDC97" fill-opacity="0.12" stroke="#3DDC97" stroke-opacity="0.38"/>
+    <text x="92" y="201" font-size="12" font-weight="700" fill="#3DDC97" text-anchor="middle">CN</text>
+    <text x="128" y="194" font-size="16" font-weight="650" fill="#E6EDF7">Garmin CN</text>
+    <text x="128" y="217" font-size="12.5" fill="#8FA3BF">connectapi.garmin.cn</text>
+    <text x="72" y="253" font-size="12.5" fill="#8FA3BF">活动列表 · 原始 FIT 下载</text>
+    <rect x="72" y="267" width="78" height="22" rx="11" fill="#3DDC97" fill-opacity="0.10" stroke="#3DDC97" stroke-opacity="0.22"/>
+    <text x="111" y="282" font-size="10" letter-spacing="1" fill="#3DDC97" text-anchor="middle">SOURCE</text>
+    <circle cx="328" cy="170" r="4" fill="#3DDC97"/>
+  </g>
+
+  <!-- Garmin INTL -->
+  <g>
+    <rect x="48" y="356" width="300" height="150" rx="18" fill="#000000" opacity="0.22"/>
+    <rect x="48" y="350" width="300" height="150" rx="18" fill="#121A2B" stroke="#22304A" stroke-width="1.5"/>
+    <rect x="49" y="351" width="298" height="148" rx="17" fill="none" stroke="#FFFFFF" stroke-opacity="0.04"/>
+    <rect x="68" y="350" width="260" height="2.5" rx="1.25" fill="#4C8DFF" opacity="0.9"/>
+    <rect x="72" y="376" width="40" height="40" rx="12" fill="#4C8DFF" fill-opacity="0.12" stroke="#4C8DFF" stroke-opacity="0.38"/>
+    <text x="92" y="401" font-size="11" font-weight="700" fill="#4C8DFF" text-anchor="middle">INTL</text>
+    <text x="128" y="394" font-size="16" font-weight="650" fill="#E6EDF7">Garmin INTL</text>
+    <text x="128" y="417" font-size="12.5" fill="#8FA3BF">connectapi.garmin.com</text>
+    <text x="72" y="453" font-size="12.5" fill="#8FA3BF">FIT 上传 · 回读校验</text>
+    <rect x="72" y="467" width="78" height="22" rx="11" fill="#4C8DFF" fill-opacity="0.10" stroke="#4C8DFF" stroke-opacity="0.22"/>
+    <text x="111" y="482" font-size="10" letter-spacing="1" fill="#4C8DFF" text-anchor="middle">TARGET</text>
+    <circle cx="328" cy="370" r="4" fill="#4C8DFF"/>
+  </g>
+
+  <!-- Local bridge container -->
+  <g>
+    <rect x="420" y="142" width="400" height="430" rx="24" fill="#000000" opacity="0.24"/>
+    <rect x="420" y="136" width="400" height="430" rx="24" fill="#0F1726" stroke="#22304A" stroke-width="1.5"/>
+    <rect x="421" y="137" width="398" height="428" rx="23" fill="none" stroke="#FFFFFF" stroke-opacity="0.04"/>
+    <text x="444" y="170" font-size="16" font-weight="650" fill="#E6EDF7">Local Bridge</text>
+    <text x="444" y="192" font-size="12" fill="#8FA3BF">macOS · Python 3.12+ / 3.13 · uv</text>
+
+    <!-- CLI -->
+    <g>
+      <rect x="444" y="214" width="352" height="96" rx="14" fill="#000000" opacity="0.18"/>
+      <rect x="444" y="210" width="352" height="96" rx="14" fill="#121A2B" stroke="#22304A" stroke-width="1.4"/>
+      <rect x="445" y="211" width="350" height="94" rx="13" fill="none" stroke="#FFFFFF" stroke-opacity="0.04"/>
+      <circle cx="462" cy="240" r="5" fill="#FF6B9A"/>
+      <text x="478" y="245" font-size="16" font-weight="650" fill="#E6EDF7">Bridge CLI</text>
+      <text x="478" y="270" font-size="12.5" fill="#8FA3BF">登录 · 列活动 · 下载 / 上传 FIT · 回读校验</text>
+      <text x="478" y="290" font-size="12" fill="#8FA3BF">Single-instance lock · rate limit · retry</text>
+    </g>
+
+    <!-- SQLite -->
+    <g>
+      <rect x="444" y="330" width="352" height="86" rx="14" fill="#000000" opacity="0.18"/>
+      <rect x="444" y="326" width="352" height="86" rx="14" fill="#121A2B" stroke="#22304A" stroke-width="1.4"/>
+      <rect x="445" y="327" width="350" height="84" rx="13" fill="none" stroke="#FFFFFF" stroke-opacity="0.04"/>
+      <circle cx="462" cy="354" r="5" fill="#FF6B9A"/>
+      <text x="478" y="359" font-size="16" font-weight="650" fill="#E6EDF7">Local SQLite</text>
+      <text x="478" y="384" font-size="12.5" fill="#8FA3BF">sync.sqlite3 · garmin.db</text>
+      <text x="478" y="402" font-size="12" fill="#8FA3BF">去重状态 · 活动 / 记录 / 每日指标</text>
+    </g>
+
+    <!-- REST API -->
+    <g>
+      <rect x="444" y="436" width="352" height="104" rx="14" fill="#000000" opacity="0.18"/>
+      <rect x="444" y="432" width="352" height="104" rx="14" fill="#121A2B" stroke="#22304A" stroke-width="1.4"/>
+      <rect x="445" y="433" width="350" height="102" rx="13" fill="none" stroke="#FFFFFF" stroke-opacity="0.04"/>
+      <circle cx="462" cy="462" r="5" fill="#FF6B9A"/>
+      <text x="478" y="467" font-size="16" font-weight="650" fill="#E6EDF7">REST API</text>
+      <text x="478" y="492" font-size="12.5" fill="#8FA3BF">127.0.0.1:8765 · Bearer 鉴权</text>
+      <text x="478" y="512" font-size="12" fill="#8FA3BF">默认仅本机 · CORS 白名单 · OpenAPI</text>
+      <rect x="704" y="449" width="72" height="26" rx="13" fill="#FF6B9A" fill-opacity="0.10" stroke="#FF6B9A" stroke-opacity="0.30"/>
+      <text x="740" y="466" font-size="11" font-weight="700" fill="#FF6B9A" text-anchor="middle">8765</text>
+    </g>
+
+    <!-- vertical connectors -->
+    <line x1="620" y1="306" x2="620" y2="326" stroke="#FF6B9A" stroke-opacity="0.65" stroke-width="1.4" marker-start="url(#arrowPink)" marker-end="url(#arrowPink)"/>
+    <text x="632" y="321" font-size="10" fill="#8FA3BF">读写</text>
+    <line x1="620" y1="412" x2="620" y2="432" stroke="#FF6B9A" stroke-opacity="0.65" stroke-width="1.4" marker-start="url(#arrowPink)" marker-end="url(#arrowPink)"/>
+    <text x="632" y="427" font-size="10" fill="#8FA3BF">查询</text>
+  </g>
+
+  <!-- Expo Go -->
+  <g>
+    <rect x="872" y="156" width="280" height="150" rx="18" fill="#000000" opacity="0.22"/>
+    <rect x="872" y="150" width="280" height="150" rx="18" fill="#121A2B" stroke="#22304A" stroke-width="1.5"/>
+    <rect x="873" y="151" width="278" height="148" rx="17" fill="none" stroke="#FFFFFF" stroke-opacity="0.04"/>
+    <rect x="892" y="150" width="240" height="2.5" rx="1.25" fill="#FF6B9A" opacity="0.9"/>
+    <rect x="896" y="176" width="40" height="40" rx="12" fill="#FF6B9A" fill-opacity="0.12" stroke="#FF6B9A" stroke-opacity="0.38"/>
+    <text x="916" y="201" font-size="11" font-weight="700" fill="#FF6B9A" text-anchor="middle">APP</text>
+    <text x="952" y="194" font-size="16" font-weight="650" fill="#E6EDF7">Expo Go</text>
+    <text x="952" y="217" font-size="12.5" fill="#8FA3BF">iPhone / iPad · 局域网</text>
+    <text x="896" y="253" font-size="12.5" fill="#8FA3BF">概览 · 活动 · 同步 · 设置</text>
+    <rect x="896" y="267" width="78" height="22" rx="11" fill="#FF6B9A" fill-opacity="0.10" stroke="#FF6B9A" stroke-opacity="0.22"/>
+    <text x="935" y="282" font-size="10" letter-spacing="1" fill="#FF6B9A" text-anchor="middle">CLIENT</text>
+    <circle cx="1132" cy="170" r="4" fill="#FF6B9A"/>
+  </g>
+
+  <!-- Strava -->
+  <g>
+    <rect x="872" y="356" width="280" height="150" rx="18" fill="#000000" opacity="0.22"/>
+    <rect x="872" y="350" width="280" height="150" rx="18" fill="#121A2B" stroke="#22304A" stroke-width="1.5"/>
+    <rect x="873" y="351" width="278" height="148" rx="17" fill="none" stroke="#FFFFFF" stroke-opacity="0.04"/>
+    <rect x="892" y="350" width="240" height="2.5" rx="1.25" fill="#F5A524" opacity="0.9"/>
+    <rect x="896" y="376" width="40" height="40" rx="12" fill="#F5A524" fill-opacity="0.12" stroke="#F5A524" stroke-opacity="0.38"/>
+    <text x="916" y="401" font-size="11" font-weight="700" fill="#F5A524" text-anchor="middle">ST</text>
+    <text x="952" y="394" font-size="16" font-weight="650" fill="#E6EDF7">Strava</text>
+    <text x="952" y="417" font-size="12.5" fill="#8FA3BF">账号级同步（用户自行开启）</text>
+    <text x="896" y="453" font-size="12.5" fill="#8FA3BF">不直接调用 Strava API</text>
+    <rect x="896" y="467" width="86" height="22" rx="11" fill="#F5A524" fill-opacity="0.10" stroke="#F5A524" stroke-opacity="0.22"/>
+    <text x="939" y="482" font-size="10" letter-spacing="1" fill="#F5A524" text-anchor="middle">EXTERNAL</text>
+    <circle cx="1132" cy="370" r="4" fill="#F5A524"/>
+  </g>
+
+  <!-- CN -> CLI -->
+  <path d="M 348 225 C 380 225, 404 252, 444 252" fill="none" stroke="#3DDC97" stroke-width="2" marker-end="url(#arrowGreen)"/>
+  <rect x="354" y="200" width="84" height="22" rx="11" fill="#0B1220" stroke="#3DDC97" stroke-opacity="0.35"/>
+  <text x="396" y="215" font-size="10.5" font-weight="600" fill="#3DDC97" text-anchor="middle">活动 / FIT</text>
+
+  <!-- CLI -> INTL (upload) -->
+  <path d="M 444 294 C 400 294, 396 425, 348 425" fill="none" stroke="#4C8DFF" stroke-width="2" marker-end="url(#arrowBlue)"/>
+  <rect x="352" y="346" width="88" height="22" rx="11" fill="#0B1220" stroke="#4C8DFF" stroke-opacity="0.35"/>
+  <text x="396" y="361" font-size="10.5" font-weight="600" fill="#4C8DFF" text-anchor="middle">上传 FIT</text>
+
+  <!-- API <-> Expo Go -->
+  <path d="M 796 486 C 836 486, 836 225, 872 225" fill="none" stroke="#FF6B9A" stroke-width="1.8" marker-start="url(#arrowPink)" marker-end="url(#arrowPink)"/>
+  <rect x="797" y="344" width="78" height="24" rx="12" fill="#0B1220" stroke="#FF6B9A" stroke-opacity="0.35"/>
+  <text x="836" y="360" font-size="10.5" font-weight="600" fill="#FF6B9A" text-anchor="middle">LAN · 8765</text>
+
+  <!-- INTL -> Strava (user-enabled) -->
+  <path d="M 198 500 L 198 590 Q 198 598 206 598 L 1004 598 Q 1012 598 1012 590 L 1012 500" fill="none" stroke="#F5A524" stroke-width="1.8" stroke-dasharray="7 6" marker-end="url(#arrowOrange)"/>
+  <rect x="460" y="570" width="280" height="22" rx="11" fill="#0B1220" stroke="#F5A524" stroke-opacity="0.30"/>
+  <text x="600" y="585" font-size="10.5" font-weight="600" fill="#F5A524" text-anchor="middle">账号级同步 · 用户自行开启</text>
+
+</svg>

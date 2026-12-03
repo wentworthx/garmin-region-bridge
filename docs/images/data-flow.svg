@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" role="img" aria-labelledby="flowTitle flowDesc" font-family="-apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <title id="flowTitle">Garmin Region Bridge data flow</title>
+  <desc id="flowDesc">Six numbered steps: login, fetch Garmin CN activity list, download FIT, write SQLite, upload to Garmin INTL, then App queries and optional Strava account-level sync. Solid lines show writes or actions, dashed lines show reads or sync.</desc>
+
+  <defs>
+    <radialGradient id="flowGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FF6B9A" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#FF6B9A" stop-opacity="0"/>
+    </radialGradient>
+    <marker id="flowGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#3DDC97"/>
+    </marker>
+    <marker id="flowBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#4C8DFF"/>
+    </marker>
+    <marker id="flowPink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#FF6B9A"/>
+    </marker>
+    <marker id="flowOrange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#F5A524"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="760" fill="#0B1220"/>
+  <circle cx="600" cy="390" r="340" fill="url(#flowGlow)"/>
+
+  <text x="48" y="54" font-size="28" font-weight="700" fill="#E6EDF7">数据流 / Data Flow</text>
+  <text x="48" y="82" font-size="13" fill="#8FA3BF">六步时序 · CN → INTL → App / Strava · 实线 = 写 / 操作，虚线 = 读 / 同步</text>
+
+  <!-- legend -->
+  <line x1="760" y1="54" x2="800" y2="54" stroke="#8FA3BF" stroke-width="1.6" stroke-dasharray="6 5"/>
+  <text x="810" y="58" font-size="11" fill="#8FA3BF">读 / Read</text>
+  <line x1="906" y1="54" x2="946" y2="54" stroke="#8FA3BF" stroke-width="1.6"/>
+  <text x="956" y="58" font-size="11" fill="#8FA3BF">写 / Write</text>
+  <circle cx="764" cy="82" r="4" fill="#3DDC97"/>
+  <text x="774" y="86" font-size="10.5" fill="#8FA3BF">CN</text>
+  <circle cx="826" cy="82" r="4" fill="#4C8DFF"/>
+  <text x="836" y="86" font-size="10.5" fill="#8FA3BF">INTL</text>
+  <circle cx="896" cy="82" r="4" fill="#FF6B9A"/>
+  <text x="906" y="86" font-size="10.5" fill="#8FA3BF">Local / App</text>
+  <circle cx="1010" cy="82" r="4" fill="#F5A524"/>
+  <text x="1020" y="86" font-size="10.5" fill="#8FA3BF">Strava</text>
+
+  <!-- swimlanes -->
+  <g>
+    <rect x="40" y="120" width="200" height="610" rx="20" fill="#0D1524" stroke="#1E2B45" stroke-width="1.2"/>
+    <rect x="260" y="120" width="200" height="610" rx="20" fill="#0E1728" stroke="#1E2B45" stroke-width="1.2"/>
+    <rect x="480" y="120" width="200" height="610" rx="20" fill="#0D1524" stroke="#1E2B45" stroke-width="1.2"/>
+    <rect x="700" y="120" width="200" height="610" rx="20" fill="#0E1728" stroke="#1E2B45" stroke-width="1.2"/>
+    <rect x="920" y="120" width="200" height="610" rx="20" fill="#0D1524" stroke="#1E2B45" stroke-width="1.2"/>
+  </g>
+
+  <!-- lane header cards -->
+  <g>
+    <rect x="54" y="140" width="172" height="80" rx="14" fill="#000000" opacity="0.20"/>
+    <rect x="54" y="136" width="172" height="80" rx="14" fill="#121A2B" stroke="#22304A" stroke-width="1.4"/>
+    <rect x="68" y="136" width="144" height="2.5" rx="1.25" fill="#FF6B9A"/>
+    <text x="140" y="166" font-size="15.5" font-weight="650" fill="#E6EDF7" text-anchor="middle">User / CLI</text>
+    <text x="140" y="190" font-size="12" fill="#8FA3BF" text-anchor="middle">交互终端</text>
+  </g>
+  <g>
+    <rect x="274" y="140" width="172" height="80" rx="14" fill="#000000" opacity="0.20"/>
+    <rect x="274" y="136" width="172" height="80" rx="14" fill="#121A2B" stroke="#22304A" stroke-width="1.4"/>
+    <rect x="288" y="136" width="144" height="2.5" rx="1.25" fill="#3DDC97"/>
+    <text x="360" y="166" font-size="15.5" font-weight="650" fill="#E6EDF7" text-anchor="middle">Garmin CN</text>
+    <text x="360" y="190" font-size="12" fill="#8FA3BF" text-anchor="middle">connectapi.garmin.cn</text>
+  </g>
+  <g>
+    <rect x="494" y="140" width="172" height="80" rx="14" fill="#000000" opacity="0.20"/>
+    <rect x="494" y="136" width="172" height="80" rx="14" fill="#121A2B" stroke="#22304A" stroke-width="1.4"/>
+    <rect x="508" y="136" width="144" height="2.5" rx="1.25" fill="#FF6B9A"/>
+    <text x="580" y="166" font-size="15.5" font-weight="650" fill="#E6EDF7" text-anchor="middle">Local SQLite / API</text>
+    <text x="580" y="190" font-size="12" fill="#8FA3BF" text-anchor="middle">sync.sqlite3 · :8765</text>
+  </g>
+  <g>
+    <rect x="714" y="140" width="172" height="80" rx="14" fill="#000000" opacity="0.20"/>
+    <rect x="714" y="136" width="172" height="80" rx="14" fill="#121A2B" stroke="#22304A" stroke-width="1.4"/>
+    <rect x="728" y="136" width="144" height="2.5" rx="1.25" fill="#4C8DFF"/>
+    <text x="800" y="166" font-size="15.5" font-weight="650" fill="#E6EDF7" text-anchor="middle">Garmin INTL</text>
+    <text x="800" y="190" font-size="12" fill="#8FA3BF" text-anchor="middle">connectapi.garmin.com</text>
+  </g>
+  <g>
+    <rect x="934" y="140" width="172" height="80" rx="14" fill="#000000" opacity="0.20"/>
+    <rect x="934" y="136" width="172" height="80" rx="14" fill="#121A2B" stroke="#22304A" stroke-width="1.4"/>
+    <rect x="948" y="136" width="144" height="2.5" rx="1.25" fill="#F5A524"/>
+    <text x="1020" y="166" font-size="15.5" font-weight="650" fill="#E6EDF7" text-anchor="middle">Expo Go / Strava</text>
+    <text x="1020" y="190" font-size="12" fill="#8FA3BF" text-anchor="middle">App 查询 · Strava 同步</text>
+  </g>
+
+  <!-- lifelines -->
+  <g stroke="#22304A" stroke-width="1.2" stroke-dasharray="4 7" opacity="0.85">
+    <line x1="140" y1="220" x2="140" y2="718"/>
+    <line x1="360" y1="220" x2="360" y2="718"/>
+    <line x1="580" y1="220" x2="580" y2="718"/>
+    <line x1="800" y1="220" x2="800" y2="718"/>
+    <line x1="1020" y1="220" x2="1020" y2="718"/>
+  </g>
+
+  <!-- step 1: login self-loop -->
+  <path d="M 140 255 L 200 255 Q 212 255 212 270 Q 212 285 200 285 L 148 285" fill="none" stroke="#FF6B9A" stroke-width="1.8" marker-end="url(#flowPink)"/>
+  <rect x="76" y="226" width="128" height="22" rx="11" fill="#0B1220" stroke="#FF6B9A" stroke-opacity="0.32"/>
+  <text x="140" y="241" font-size="10.5" font-weight="600" fill="#FF6B9A" text-anchor="middle">1 登录 CN / INTL</text>
+
+  <!-- step 2: fetch CN list -->
+  <path d="M 146 330 L 354 330" fill="none" stroke="#3DDC97" stroke-width="1.8" stroke-dasharray="7 6" marker-end="url(#flowGreen)"/>
+  <rect x="190" y="302" width="120" height="22" rx="11" fill="#0B1220" stroke="#3DDC97" stroke-opacity="0.32"/>
+  <text x="250" y="317" font-size="10.5" font-weight="600" fill="#3DDC97" text-anchor="middle">2 拉取 CN 列表</text>
+
+  <!-- step 3: download FIT -->
+  <path d="M 146 405 L 354 405" fill="none" stroke="#3DDC97" stroke-width="1.8" stroke-dasharray="7 6" marker-end="url(#flowGreen)"/>
+  <rect x="202" y="377" width="96" height="22" rx="11" fill="#0B1220" stroke="#3DDC97" stroke-opacity="0.32"/>
+  <text x="250" y="392" font-size="10.5" font-weight="600" fill="#3DDC97" text-anchor="middle">3 下载 FIT</text>
+
+  <!-- step 4: write SQLite -->
+  <path d="M 146 480 L 574 480" fill="none" stroke="#FF6B9A" stroke-width="1.8" marker-end="url(#flowPink)"/>
+  <rect x="300" y="452" width="120" height="22" rx="11" fill="#0B1220" stroke="#FF6B9A" stroke-opacity="0.32"/>
+  <text x="360" y="467" font-size="10.5" font-weight="600" fill="#FF6B9A" text-anchor="middle">4 写入 SQLite</text>
+
+  <!-- step 5: upload INTL -->
+  <path d="M 146 555 L 794 555" fill="none" stroke="#4C8DFF" stroke-width="1.8" marker-end="url(#flowBlue)"/>
+  <rect x="420" y="527" width="100" height="22" rx="11" fill="#0B1220" stroke="#4C8DFF" stroke-opacity="0.32"/>
+  <text x="470" y="542" font-size="10.5" font-weight="600" fill="#4C8DFF" text-anchor="middle">5 上传 FIT</text>
+
+  <!-- step 6a: App query -->
+  <path d="M 1014 630 L 586 630" fill="none" stroke="#FF6B9A" stroke-width="1.8" stroke-dasharray="7 6" marker-end="url(#flowPink)"/>
+  <rect x="750" y="602" width="100" height="22" rx="11" fill="#0B1220" stroke="#FF6B9A" stroke-opacity="0.32"/>
+  <text x="800" y="617" font-size="10.5" font-weight="600" fill="#FF6B9A" text-anchor="middle">6 App 查询</text>
+
+  <!-- step 6b: Strava sync -->
+  <path d="M 806 700 L 1014 700" fill="none" stroke="#F5A524" stroke-width="1.8" stroke-dasharray="7 6" marker-end="url(#flowOrange)"/>
+  <rect x="850" y="672" width="120" height="22" rx="11" fill="#0B1220" stroke="#F5A524" stroke-opacity="0.32"/>
+  <text x="910" y="687" font-size="10.5" font-weight="600" fill="#F5A524" text-anchor="middle">6 Strava 同步</text>
+
+  <text x="48" y="748" font-size="10.5" fill="#8FA3BF">实线：写入 / 操作 · 虚线：读取 / 同步 · Strava 同步由用户在 Garmin INTL 侧开启</text>
+</svg>

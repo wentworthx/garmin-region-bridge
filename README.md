@@ -31,26 +31,7 @@ Garmin 国区账号和国际区账号是两套独立数据。很多用户在国�
 
 ## 架构
 
-```mermaid
-flowchart LR
-    subgraph Garmin
-        CN["Garmin CN<br/>connectapi.garmin.cn"]
-        INTL["Garmin INTL<br/>connectapi.garmin.com"]
-    end
-
-    CLI["bridge CLI<br/>Python 3.12+ / 3.13"]
-    DB[("本地 SQLite<br/>sync.sqlite3 / garmin.db")]
-    API["本地 REST API<br/>127.0.0.1:8765"]
-    APP["Expo Go<br/>iPhone / iPad"]
-    STRAVA["Strava"]
-
-    CN -->|"活动列表 / FIT 下载"| CLI
-    CLI -->|"FIT 上传"| INTL
-    CLI <--> DB
-    DB --> API
-    API <--> APP
-    INTL -.->|"账号级同步（用户自行开启）"| STRAVA
-```
+![Garmin Region Bridge 架构图：Garmin CN / INTL、本地 Bridge、REST API、Expo Go 与 Strava](docs/images/architecture.svg)
 
 - **Garmin CN / Garmin INTL**：两个独立区域账号，登录 token 只保存在本机。
 - **bridge CLI**：列活动、下载 FIT、去重、上传、回读校验、写 SQLite。
@@ -61,33 +42,7 @@ flowchart LR
 
 ## 数据流
 
-```mermaid
-sequenceDiagram
-    autonumber
-    participant User as 用户
-    participant CLI as bridge CLI
-    participant CN as Garmin CN
-    participant DB as 本地 SQLite
-    participant INTL as Garmin INTL
-    participant API as 本地 REST API
-    participant App as Expo Go
-    participant Strava as Strava
-
-    User->>CLI: 登录 CN / INTL
-    CLI->>CN: 拉取活动列表
-    CN-->>CLI: 活动摘要
-    CLI->>CN: 下载原始 FIT
-    CN-->>CLI: FIT 文件
-    CLI->>DB: 写入同步状态 / 解析结果
-    CLI->>INTL: 上传 FIT
-    INTL-->>CLI: 回读活动 ID
-    CLI->>DB: 记录上传结果
-    App->>API: Bearer 鉴权请求
-    API->>DB: 只读查询
-    DB-->>API: 活动 / 指标数据
-    API-->>App: JSON
-    INTL-->>Strava: 账号级同步（用户自行开启）
-```
+![数据流图：登录、拉取 CN 列表、下载 FIT、写入 SQLite、上传 INTL、App 查询与 Strava 同步](docs/images/data-flow.svg)
 
 ## 功能
 
@@ -120,35 +75,33 @@ sequenceDiagram
 
 截图来自作者本人测试数据，已移除活动名称、位置、活动 ID、账号和 token 信息；保留聚合数值、平均心率与心率曲线。
 
-### 概览
-
-![概览页：本周跑量与力量训练汇总](docs/images/overview.png)
-
-概览页展示本周跑量、力量训练汇总和底部导航。
-
-### 活动列表
-
-![活动列表：力量训练记录与平均心率](docs/images/activities.png)
-
-活动列表展示近期力量训练、时长与平均心率，不包含活动名称、地点或活动 ID。
-
-### 活动详情
-
-![活动详情：力量训练时长、平均心率与心率曲线](docs/images/activity-detail.png)
-
-活动详情展示力量训练的时长、平均心率、心率曲线与记录点数量，不包含活动 ID、名称或地点。
-
-### 同步
-
-![同步页：日期范围、自动同步时间与成功状态](docs/images/sync.png)
-
-同步页展示手动复查的日期范围、15:00 自动同步和成功状态。
-
-### 设置
-
-![设置页：Base URL 已打码且 token 为空](docs/images/settings.jpg)
-
-设置页展示 API 连接配置；Base URL 已打码，Bearer Token 为空。
+<table cellspacing="0" cellpadding="8">
+  <tr>
+    <td align="center" valign="top" width="250">
+      <a href="docs/images/overview.png"><img src="docs/images/overview.png" width="250" alt="概览页：本周跑量与力量训练汇总"></a><br>
+      <sub>概览 · 周跑量与力量训练</sub>
+    </td>
+    <td align="center" valign="top" width="250">
+      <a href="docs/images/activities.png"><img src="docs/images/activities.png" width="250" alt="活动列表：力量训练记录与平均心率"></a><br>
+      <sub>活动列表 · 力量训练与平均心率</sub>
+    </td>
+    <td align="center" valign="top" width="250">
+      <a href="docs/images/activity-detail.png"><img src="docs/images/activity-detail.png" width="250" alt="活动详情：力量训练时长、平均心率与心率曲线"></a><br>
+      <sub>活动详情 · 心率曲线与记录点</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="250">
+      <a href="docs/images/sync.png"><img src="docs/images/sync.png" width="250" alt="同步页：日期范围、自动同步时间与成功状态"></a><br>
+      <sub>同步 · 日期范围与定时</sub>
+    </td>
+    <td align="center" valign="top" width="250">
+      <a href="docs/images/settings.jpg"><img src="docs/images/settings.jpg" width="250" alt="设置页：Base URL 已打码且 token 为空"></a><br>
+      <sub>设置 · Base URL 与 token</sub>
+    </td>
+    <td align="center" valign="top" width="250"></td>
+  </tr>
+</table>
 
 > 截图不得包含活动名称、位置、活动 ID、GPS、账号、token 或局域网 IP；
 > 健康数据仅保留已确认可公开的聚合值、平均心率与心率曲线。
