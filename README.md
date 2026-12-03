@@ -118,26 +118,43 @@ sequenceDiagram
 
 ## 截图
 
+截图来自作者本人测试数据，已移除活动名称、位置、活动 ID、账号和 token 信息；保留聚合数值与平均心率。
+
 ### 概览
 
 ![概览页：本周跑量与力量训练汇总](docs/images/overview.png)
 
-概览页展示本周跑量、力量训练汇总和底部导航；截图已脱敏，未包含活动名称、活动 ID、GPS、token 或局域网 IP。
+概览页展示本周跑量、力量训练汇总和底部导航。
+
+### 活动列表
+
+![活动列表：力量训练记录与平均心率](docs/images/activities.png)
+
+活动列表展示近期力量训练、时长与平均心率，不包含活动名称、地点或活动 ID。
+
+### 同步
+
+![同步页：日期范围、自动同步时间与成功状态](docs/images/sync.png)
+
+同步页展示手动复查的日期范围、15:00 自动同步和成功状态。
+
+### 设置
+
+![设置页：Base URL 已打码且 token 为空](docs/images/settings.jpg)
+
+设置页展示 API 连接配置；Base URL 已打码，Bearer Token 为空。
 
 ### 待补充
 
-以下四张仍为占位；拍摄和脱敏要求见
+以下一张仍为占位；拍摄和脱敏要求见
 [docs/images/README.md](docs/images/README.md)。
 
 | 页面 | 预留文件 | 状态 |
 |---|---|---|
-| 活动列表 | `docs/images/activities.png` | 待补充 |
 | 活动详情 | `docs/images/activity-detail.png` | 待补充 |
-| 同步 | `docs/images/sync.png` | 待补充 |
-| 设置 | `docs/images/settings.png` | 待补充 |
 
-> 截图不得包含真实活动名称、活动 ID、GPS、心率/HRV/睡眠数值、token、局域网 IP
-> 或其他个人信息。
+> 截图不得包含活动名称、位置、活动 ID、GPS、账号、token 或局域网 IP；
+> 健康数值仅保留已确认可公开的聚合值与平均心率。
 
 ## 快速开始
 
