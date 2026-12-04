@@ -1,3 +1,5 @@
+[简体中文](README.md) | [English](README.en.md)
+
 # Garmin Region Bridge (Unofficial)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
